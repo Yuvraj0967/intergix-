@@ -45,27 +45,7 @@ export function mount(call, demo = false, decorate = () => {}) {
   <h1>${esc(i.title)}</h1>
   <div class="row">${tag(mode[0])} ${esc(mode[1])}</div>
   <details><summary>Why this review policy?</summary><ul>${v.risk.matches.map((x) => '<li>' + esc(x.reason) + ' <small>(' + esc(x.id) + ')</small></li>').join('')}</ul><small>Policy version ${esc(v.risk.version)} · ${mode[0] === 'Strict' ? 'Every claim must be supported.' : mode[0] === 'Quick' ? 'Recipient review is not required. Evidence is still checked.' : 'Recipient review and explicit acknowledgement of unresolved evidence are required.'}</small></details>
-  <section class="relay"><div><small>Current owner</small><h3>${esc(i.name)}</h3></div><span>→</span><div><small>${pending ? 'Incoming · ' + esc(c.role) : 'Handoff'}</small><h3>${pending ? esc(c.recipient) : esc(c?.state || 'Ready to prepare')}</h3></div></section>
-  ${
-    v.history.length
-      ? '<div class="row trail">' +
-        v.history
-          .slice()
-          .reverse()
-          .map(
-            (h) =>
-              '<span class="pill Supported">' +
-              esc(h.sender) +
-              ' → ' +
-              esc(h.recipient) +
-              ' (' +
-              esc(h.role) +
-              ')</span>',
-          )
-          .join('') +
-        '</div>'
-      : ''
-  }
+  <section class="relay" aria-label="Ownership history"></section>
   ${
     c
       ? `<section><div class="row"><h2>${esc(c.role)} brief</h2>${tag(c.state)}</div>
@@ -150,13 +130,13 @@ export function mount(call, demo = false, decorate = () => {}) {
         ? '<aside>The current Jira assignee can prepare a handoff.</aside>'
         : ''
   }
-  ${demo && pending ? '<aside>Switch “Act as” to ' + esc(c.recipient) + ' to review this handoff.</aside>' : ''}
+  ${demo && pending && !review ? '<aside>Switch “Act as” to ' + esc(c.recipient) + ' to review this handoff.</aside>' : ''}
   <h2>Transfer history · ${v.history.length}</h2>
   ${
     v.history
       .map(
         (h) =>
-          `<details><summary>${esc(h.sender)} → ${esc(h.recipient)} · ${esc(h.role)}</summary><p>${esc(new Date(h.confirmed).toLocaleString())} · ${esc(h.mode)} · ${esc(h.review)}</p><small>${esc(h.confirmation)} · Revision ${esc(h.revision || '—')} · ${esc(h.operationId || h.id)}</small>${h.policyChangedAtConfirmation ? '<aside>Review policy changed during assignment.</aside>' : ''}${[h, ...(h.additional || [])].map((x) => '<div class="evidence">' + tag(x.snapshot.status) + ' ' + esc(x.field) + ' = ' + esc(x.expected) + ' | Observed ' + esc(x.snapshot.value || 'Unavailable') + '</div>').join('')}${h.driftAtConfirmation ? '<aside>Evidence changed during assignment. Review the current claims.</aside>' : ''}<p>${esc(h.notes)}${[
+          `<details><summary>${esc(h.sender)} → ${esc(h.recipient)} · ${esc(h.role)}</summary><p>${esc(new Date(h.confirmed).toLocaleString())} · ${esc(h.mode)} · ${esc(h.review)}</p><small>${esc(demo ? h.confirmation?.replace('Jira', 'Sample') : h.confirmation)} · Revision ${esc(h.revision || '—')} · ${esc(h.operationId || h.id)}</small>${h.policyChangedAtConfirmation ? '<aside>Review policy changed during assignment.</aside>' : ''}${[h, ...(h.additional || [])].map((x) => '<div class="evidence">' + tag(x.snapshot.status) + ' ' + esc(x.field) + ' = ' + esc(x.expected) + ' | Observed ' + esc(x.snapshot.value || 'Unavailable') + '</div>').join('')}${h.driftAtConfirmation ? '<aside>Evidence changed during assignment. Review the current claims.</aside>' : ''}<p>${esc(h.notes)}${[
             'edgeCases',
             'decisions',
             'blockers',
@@ -170,6 +150,61 @@ export function mount(call, demo = false, decorate = () => {}) {
   <details><summary>Recent activity · ${v.events.length}</summary>${v.events.map((x) => '<p><strong>' + esc(x.type) + '</strong> · ' + esc(x.actor) + '<br><small>' + esc(x.at) + ' · ' + esc(x.state) + '</small>' + (x.reason ? '<br>' + esc(x.reason) : '') + '</p>').join('') || '<p>No activity recorded yet.</p>'}</details>
   ${v.revisions.length ? '<details><summary>Previous preparations · ' + v.revisions.length + '</summary>' + v.revisions.map((x) => '<p><strong>' + esc(x.sender) + ' → ' + esc(x.recipient) + '</strong> · ' + esc(x.state) + '<br>' + esc(x.notes) + '<br>' + esc([x, ...(x.additional || [])].map((q) => q.field + ' = ' + q.expected).join(' | ')) + (x.reason ? '<br>Return reason: ' + esc(x.reason) : '') + '</p>').join('') + '</details>' : ''}
   ${Object.values(v.pruned).some(Boolean) ? '<small>Older records removed by retention limits: ' + esc(JSON.stringify(v.pruned)) + '. This is a recent activity log, not a permanent audit archive.</small>' : ''}`
+
+    const relay = root.querySelector('.relay')
+    const steps = []
+    for (const h of [...v.history].reverse()) {
+      if (!steps.length || steps.at(-1).id !== h.from)
+        steps.push({id:h.from, name:h.sender, role:demo && !steps.length && h.from === 'asha' ? 'Developer' : 'Contributor'})
+      steps.push({id:h.to, name:h.recipient, role:h.role})
+    }
+    if (!steps.length || steps.at(-1).id !== i.owner)
+      steps.push({id:i.owner, name:i.name || 'Unassigned', role:demo && i.owner === 'asha' ? 'Developer' : 'Jira'})
+    const current = steps.length - 1
+    steps[current].name = i.name || 'Unassigned'
+    if (pending && !v.external) steps.push({id:c.to, name:c.recipient, role:c.role})
+    steps.forEach(({name,role},n) => {
+      const part = document.createElement('div')
+      part.className = n === current ? 'active' : n > current ? 'future' : 'past'
+      const initials = (name || '?').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('')
+      part.innerHTML = '<i aria-hidden="true">' + esc(initials) + '</i><div><small>' +
+        esc(role) + ' · ' + (n === current ? 'Owner' : n > current ? 'Proposed' : 'Done') +
+        '</small><h3>' + esc(name) + '</h3></div>'
+      if (n) relay.append('→')
+      relay.append(part)
+    })
+    const historyTitle = [...root.querySelectorAll('h2')].find((x) =>
+      x.textContent.startsWith('Transfer history'),
+    )
+    if (v.history.length) {
+      const download = document.createElement('button')
+      download.textContent = 'Export receipts ↓'
+      download.onclick = () => {
+        const a = document.createElement('a')
+        a.href = URL.createObjectURL(
+          new Blob([JSON.stringify({ sample: demo, issue: i.key, receipts: v.history }, null, 2)], {
+            type: 'application/json',
+          }),
+        )
+        a.download = i.key + '-receipts.json'
+        a.click()
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+      }
+      historyTitle.append(download)
+    }
+    const card = root.querySelector('section:not(.relay)')
+    if (c && card) {
+      const brief = card.querySelector('p')
+      brief.className = 'brief'
+      brief.insertAdjacentHTML(
+        'afterend',
+        '<h2>Evidence checks <small> · ' +
+          v.checks.filter((x) => x.status === 'Supported').length +
+          ' of ' +
+          v.checks.length +
+          ' supported</small></h2>',
+      )
+    }
     decorate(v, root, run)
     el('refresh').onclick = () => run()
     for (const action of ['accept', 'reconcile'])

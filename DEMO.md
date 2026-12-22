@@ -14,6 +14,8 @@ Download [Integrix.html](https://github.com/Yuvraj0967/intergix-/raw/refs/heads/
 
 **3:05–3:30** Select **View receipt**. The accepted count remains 5. Export receipts to show the original snapshot and operation ID. To reverify, open Prepare next handoff and submit a new revision with the updated value to another recipient.
 
+To continue the relay after the requirement changes, choose **Prepare next handoff**, select **Security** and **Neel Mehta**, update the retry claim to **7**, and send. Review as Neel and accept. Repeat with **Release** and **Leena Das**. The timeline now shows all five people. The earlier QA receipt still records five retries.
+
 For Standard review select WEB-28 and change the duration to a different value before sending. The recipient must explicitly acknowledge the warning. DOC-7 shows Quick assignment without acknowledgement. Both use the same evidence checks.
 
 ## Live integrations

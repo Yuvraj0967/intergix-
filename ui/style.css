@@ -299,7 +299,7 @@ b {
   color: #4a617c;
   letter-spacing: 1px;
 }
-.demo .relay {
+.relay {
   background: white;
   color: #7390b3;
   justify-content: space-evenly;
@@ -308,20 +308,20 @@ b {
   padding: 22px;
   box-shadow: 0 2px 5px #163d7005;
 }
-.demo .relay > div {
+.relay > div {
   display: flex;
   align-items: center;
   gap: 12px;
 }
-.demo .relay h3 {
+.relay h3 {
   color: #17304c;
   margin: 2px 0;
 }
-.demo .relay small {
+.relay small {
   color: #506581;
   font-weight: 600;
 }
-.demo .relay i {
+.relay i {
   display: grid;
   place-items: center;
   border-radius: 50%;
@@ -331,15 +331,15 @@ b {
   background: #dcf5ec;
   color: #116653;
 }
-.demo .active i {
+.active i {
   background: #145bea;
   color: white;
   box-shadow: 0 0 0 4px #e7efff;
 }
-.demo .active small {
+.active small {
   color: #1258cf;
 }
-.demo .future i {
+.future i {
   background: #ede7ff;
   color: #6746ae;
 }
@@ -438,11 +438,11 @@ footer {
     grid-template-columns: 100%;
   }
   .guide,
-  .demo .relay {
+  .relay {
     flex-direction: column;
     align-items: flex-start;
   }
-  .demo .relay {
+  .relay {
     font-size: 0;
     gap: 5px;
   }
@@ -484,3 +484,9 @@ footer {
 .preview .row + .row {
   border-top: 1px solid #dfe7ef;
 }
+
+.relay > div {min-width: 0; overflow-wrap: anywhere;}
+.relay i {flex-shrink: 0;}
+.relay small {font-size: 13px;}
+#panel h2 button {margin-left: 12px;}
+@media (max-width: 820px) { .relay h3 {font-size: 16px;} .relay i {font-size: 14px;} }

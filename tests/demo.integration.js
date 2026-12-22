@@ -117,3 +117,61 @@ test('issue notifications batch reads and preserve a draft', async (t) => {
   await tick()
   assert.equal(document.querySelector('aside').hidden, true)
 })
+
+test('QA can pass the corrected requirement to Security and preserve the QA receipt', async (t) => {
+  const { get, select, submit, click, edit, doc } = await openDemo(t)
+  edit('5')
+  await submit()
+  await select('actor', 'maya')
+  assert.doesNotMatch(get('panel').textContent, /Switch .*Act as/)
+  await click('accept')
+  doc.querySelector('.guide button').click()
+  await tick()
+  edit('7')
+  get('role').value = 'Security'
+  get('to').value = 'neel'
+  await submit()
+  await select('actor', 'neel')
+  assert.match(doc.querySelector('.brief').textContent, /trust boundaries/)
+  await click('accept')
+  assert.equal(doc.querySelectorAll('.relay > div').length, 4)
+  assert.match(doc.querySelector('.active').textContent, /Neel/)
+  assert.equal(doc.querySelector('.guide strong').textContent, 'Transfer confirmed')
+  assert.match(doc.querySelector('.guide button').textContent, /View receipt/)
+  assert.match(doc.querySelector('.workspace h2 + details + details').textContent, /Observed 5/)
+  get('role').value = 'Release'
+  get('to').value = 'leena'
+  await submit()
+  await select('actor', 'leena')
+  assert.match(doc.querySelector('.brief').textContent, /rollback readiness/)
+  await click('accept')
+  assert.equal(doc.querySelectorAll('.relay > div').length, 5)
+  assert.match(doc.querySelector('.active').textContent, /Leena/)
+})
+
+test('shared Jira panel follows an external owner and escapes contributor names', async (t) => {
+  const { mount } = await import('../ui/panel.js')
+  const { execute } = await import('../src/core.js')
+  const dom = new JSDOM('<div id="error"></div><main id="panel"></main>')
+  const doc = dom.window.document
+  t.after(() => dom.window.close())
+  globalThis.document = doc
+  t.after(() => { delete globalThis.document })
+  let state
+  const issue = {key:'PAY-42',owner:'a', name:'<img src=x>', priority:'Highest', lines:['Retries: 5'], labels:[]}
+  const io = {
+    read: async () => ({...issue}), load: () => state, save: s => {state=s},
+    target: () => 'Reviewer', assign: id => { issue.owner=id; issue.name='Reviewer' },
+  }
+  const offer = await execute(io,'a',{action:'send',version:0,role:'Reviewer',to:'b',field:'Retries',expected:'5',notes:'Review'})
+  await execute(io,'b',{action:'accept',version:offer.version})
+  issue.owner='other'
+  issue.name='Current owner'
+  mount(payload => execute(io,'observer',payload))
+  await tick()
+  assert.equal(doc.getElementById('error').textContent,'')
+  assert.equal(doc.querySelector('.relay img'),null)
+  assert.equal(doc.querySelector('.active h3').textContent,'Current owner')
+  assert.equal(doc.querySelectorAll('.past').length,2)
+  assert.match(doc.querySelector('h2 button').textContent,/Export receipts/)
+})

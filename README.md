@@ -1,5 +1,7 @@
 # Integrix · Evidence-aware handoffs for Jira
 
+[**Watch the narrated Jira replay (1:56)**](https://github.com/Yuvraj0967/intergix-/raw/refs/heads/main/demo/Integrix-presentation.mp4) · [Live test results](DEMO.md#live-jira-test-results)
+
 **What changed since QA accepted this issue?** Integrix shows the original handoff beside the current Jira evidence. The engineer receiving the work can return a specific claim, accept a corrected revision and see exactly what changed later.
 
 [Download the interactive demo](https://raw.githubusercontent.com/Yuvraj0967/intergix-/main/Integrix.html) · [3½-minute walkthrough](DEMO.md) · [Jira setup](START-HERE.md) · [Verification](#verification)
@@ -69,7 +71,7 @@ The verification command runs the Node tests, builds both interfaces and exercis
 | Interface | [DOM tests](tests/demo.integration.js) | Strict, Standard, Quick and notification handling with unsaved edits. |
 | Jira adapter | [REST tests](tests/jira.test.js) | Mocked endpoints, assignment body and Jira document parsing. |
 
-These examples measure defined inputs only. Live Jira permissions, concurrent users and Rovo behavior require validation on an installed development site.
+These examples measure defined inputs only. The local runner also completed a two-account Jira Cloud transfer. Native Forge installation, concurrent users and Rovo behavior remain unverified.
 
 ## Deployment and boundaries
 

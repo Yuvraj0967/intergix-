@@ -25,7 +25,7 @@ Build a native Jira Forge issue panel with explicit role-aware engineering hando
 
 ## Evidence and limitations
 
-Offline and mock tests are not live Jira or Forge deployment. No real Jira credentials were supplied. SIE credentials remain outside the repo; the synthetic SIE comparison succeeded. No Jira data was transmitted. The earlier token appeared in a browser search, so rotate it before further use. No cross-project permission or policy administrator UI, scheduled rechecks, PR/CI/Confluence verification or external agent write access yet.
+Offline and mock tests are not live Jira or Forge deployment. Two authorized test accounts completed a Jira Cloud transfer through the local runner. See DEMO.md for the observed results. SIE credentials remain outside the repo; the synthetic SIE comparison succeeded. No Jira data was sent to Superlinked. No cross-project permission or policy administrator UI, scheduled rechecks, PR/CI/Confluence verification or external agent write access yet.
 
 ## Security
 
